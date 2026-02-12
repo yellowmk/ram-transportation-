@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ram-gold: #FFD700;
+  --color-ram-gold-dark: #C7A600;
+  --color-ram-blue: #0047AB;
+  --color-ram-blue-dark: #003380;
+  --color-ram-blue-light: #E8F0FE;
+  --color-ram-navy: #0A1128;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #1a1a2e;
+}
+
+* {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
