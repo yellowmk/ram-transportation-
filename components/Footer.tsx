@@ -31,11 +31,11 @@ export default function Footer() {
           {/* Brand */}
           <div className="lg:col-span-1">
             <Image
-              src="/images/logo.jpg"
+              src="/images/logobest.png"
               alt="RAM Transportation LLC"
               width={160}
               height={53}
-              className="h-12 w-auto object-contain mb-4"
+              className="h-28 w-auto object-contain mb-4"
             />
             <p className="text-gray-400 text-sm leading-relaxed">
               Reliable, safe, and dependable transportation services in Ohio and

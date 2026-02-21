@@ -5,7 +5,7 @@ const stats = [
   { value: '40+', label: 'Vehicles' },
   { value: '24/7', label: 'Availability' },
   { value: '5+', label: 'Counties Served' },
-  { value: '100%', label: 'Safety Focus' },
+  { value: 'ODOT', label: 'Certified' },
 ];
 
 const features = [

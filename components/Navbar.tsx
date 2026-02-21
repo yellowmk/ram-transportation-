@@ -51,15 +51,15 @@ export default function Navbar() {
             : 'bg-ram-blue'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-32">
+        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-20 lg:h-28">
           {/* Logo */}
           <a href="#home" className="flex items-center gap-3">
             <Image
-              src="/images/logo.jpg"
+              src="/images/logobest.png"
               alt="RAM Transportation LLC"
               width={400}
               height={130}
-              className="h-28 w-auto object-contain rounded"
+              className="h-16 lg:h-24 w-auto object-contain"
               priority
             />
           </a>
@@ -91,6 +91,7 @@ export default function Navbar() {
             className="lg:hidden p-2"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? (
               <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>

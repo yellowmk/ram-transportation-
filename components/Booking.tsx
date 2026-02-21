@@ -1,7 +1,99 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
+
+type FormState = 'idle' | 'submitting' | 'success' | 'error';
+
+interface FormErrors {
+  name?: string;
+  phone?: string;
+  service?: string;
+}
 
 export default function Booking() {
+  const [formState, setFormState] = useState<FormState>('idle');
+  const [errors, setErrors] = useState<FormErrors>({});
+
+  function validate(data: FormData): FormErrors {
+    const errs: FormErrors = {};
+    const name = (data.get('name') as string).trim();
+    const phone = (data.get('phone') as string).trim();
+    const service = (data.get('service') as string).trim();
+
+    if (!name) errs.name = 'Full name is required.';
+
+    if (!phone) {
+      errs.phone = 'Phone number is required.';
+    } else if (!/^\(?\d{3}\)?[\s\-.]?\d{3}[\s\-.]?\d{4}$/.test(phone.replace(/\s/g, ''))) {
+      errs.phone = 'Please enter a valid 10-digit phone number.';
+    }
+
+    if (!service) errs.service = 'Please select a service.';
+
+    return errs;
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const errs = validate(formData);
+
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
+      return;
+    }
+
+    setErrors({});
+    setFormState('submitting');
+
+    const name    = (formData.get('name')    as string).trim();
+    const phone   = (formData.get('phone')   as string).trim();
+    const service = (formData.get('service') as string).trim();
+    const message = (formData.get('message') as string).trim();
+
+    const body = encodeURIComponent(
+      `Name: ${name}\nPhone: ${phone}\nService: ${service}\n\n${message || '(No additional message)'}`
+    );
+    const subject = encodeURIComponent(`Ride Request – ${service} – ${name}`);
+    const mailto  = `mailto:RamTransportation35@gmail.com?subject=${subject}&body=${body}`;
+
+    // Open email client — if it opens, consider success
+    try {
+      window.location.href = mailto;
+      // Short delay before showing success so the mailto can launch
+      setTimeout(() => setFormState('success'), 500);
+    } catch {
+      setFormState('error');
+    }
+  }
+
+  if (formState === 'success') {
+    return (
+      <section id="contact" className="py-24 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <div className="inline-flex w-20 h-20 rounded-full bg-green-100 items-center justify-center mb-6 mx-auto">
+            <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 className="text-3xl font-black text-ram-navy mb-3">Request Sent!</h2>
+          <p className="text-gray-500 text-lg max-w-md mx-auto mb-2">
+            Your email client should have opened with your request pre-filled.
+          </p>
+          <p className="text-gray-400 text-sm mb-8">
+            Prefer to call? Reach us directly at{' '}
+            <a href="tel:7404120620" className="text-ram-blue font-semibold hover:underline">(740) 412-0620</a>
+          </p>
+          <button
+            onClick={() => setFormState('idle')}
+            className="bg-ram-blue hover:bg-ram-blue-dark text-white font-bold px-8 py-3 rounded-lg transition-all"
+          >
+            Send Another Request
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="contact" className="py-24 bg-gray-50">
       <div className="max-w-7xl mx-auto px-6">
@@ -55,57 +147,67 @@ export default function Booking() {
 
           {/* Contact form */}
           <div className="lg:col-span-2 bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const formData = new FormData(e.currentTarget);
-                const name = formData.get('name');
-                const phone = formData.get('phone');
-                const service = formData.get('service');
-                const message = formData.get('message');
-                const body = `Name: ${name}%0APhone: ${phone}%0AService: ${service}%0A%0A${message}`;
-                window.location.href = `mailto:RamTransportation35@gmail.com?subject=Ride Request from ${name}&body=${body}`;
-              }}
-              className="space-y-6"
-            >
+            {formState === 'error' && (
+              <div className="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                Something went wrong. Please call us directly at{' '}
+                <a href="tel:7404120620" className="font-semibold underline">(740) 412-0620</a>.
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="name" className="block text-sm font-semibold text-ram-navy mb-2">
-                    Full Name
+                    Full Name <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="name"
                     name="name"
                     type="text"
-                    required
                     placeholder="Your name"
-                    className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-ram-blue focus:ring-2 focus:ring-ram-blue/20 outline-none transition-all text-gray-800"
+                    className={`w-full px-4 py-3 rounded-lg border outline-none transition-all text-gray-800 ${
+                      errors.name
+                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-200'
+                        : 'border-gray-200 focus:border-ram-blue focus:ring-2 focus:ring-ram-blue/20'
+                    }`}
                   />
+                  {errors.name && (
+                    <p className="mt-1.5 text-xs text-red-500">{errors.name}</p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="phone" className="block text-sm font-semibold text-ram-navy mb-2">
-                    Phone Number
+                    Phone Number <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="phone"
                     name="phone"
                     type="tel"
-                    required
                     placeholder="(740) 000-0000"
-                    className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-ram-blue focus:ring-2 focus:ring-ram-blue/20 outline-none transition-all text-gray-800"
+                    className={`w-full px-4 py-3 rounded-lg border outline-none transition-all text-gray-800 ${
+                      errors.phone
+                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-200'
+                        : 'border-gray-200 focus:border-ram-blue focus:ring-2 focus:ring-ram-blue/20'
+                    }`}
                   />
+                  {errors.phone && (
+                    <p className="mt-1.5 text-xs text-red-500">{errors.phone}</p>
+                  )}
                 </div>
               </div>
 
               <div>
                 <label htmlFor="service" className="block text-sm font-semibold text-ram-navy mb-2">
-                  Service Needed
+                  Service Needed <span className="text-red-500">*</span>
                 </label>
                 <select
                   id="service"
                   name="service"
-                  required
-                  className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-ram-blue focus:ring-2 focus:ring-ram-blue/20 outline-none transition-all text-gray-800"
+                  className={`w-full px-4 py-3 rounded-lg border outline-none transition-all text-gray-800 ${
+                    errors.service
+                      ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-200'
+                      : 'border-gray-200 focus:border-ram-blue focus:ring-2 focus:ring-ram-blue/20'
+                  }`}
                 >
                   <option value="">Select a service</option>
                   <option value="Medical Transport">Medical Transport</option>
@@ -114,11 +216,14 @@ export default function Booking() {
                   <option value="Out-of-State Travel">Out-of-State Travel</option>
                   <option value="Other">Other</option>
                 </select>
+                {errors.service && (
+                  <p className="mt-1.5 text-xs text-red-500">{errors.service}</p>
+                )}
               </div>
 
               <div>
                 <label htmlFor="message" className="block text-sm font-semibold text-ram-navy mb-2">
-                  Message
+                  Message <span className="text-gray-400 font-normal">(optional)</span>
                 </label>
                 <textarea
                   id="message"
@@ -129,12 +234,21 @@ export default function Booking() {
                 />
               </div>
 
-              <button
-                type="submit"
-                className="w-full sm:w-auto bg-ram-gold hover:bg-ram-gold-dark text-ram-navy font-bold px-8 py-4 rounded-lg text-lg transition-all shadow-lg hover:shadow-xl"
-              >
-                Send Request
-              </button>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <button
+                  type="submit"
+                  disabled={formState === 'submitting'}
+                  className="bg-ram-gold hover:bg-ram-gold-dark text-ram-navy font-bold px-8 py-4 rounded-lg text-lg transition-all shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {formState === 'submitting' ? 'Opening email…' : 'Send Request'}
+                </button>
+                <p className="text-xs text-gray-400">
+                  Or call us directly at{' '}
+                  <a href="tel:7404120620" className="text-ram-blue font-semibold hover:underline">
+                    (740) 412-0620
+                  </a>
+                </p>
+              </div>
             </form>
           </div>
         </div>
